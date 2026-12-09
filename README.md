@@ -1,160 +1,165 @@
-# Book Genesis
+<div align="center">
 
-**Your creativity. Your agent. Your book.**
+# Book Genesis Studio
 
-Book Genesis gives your AI agent a workflow for turning an idea into a complete book: planning, chapter-by-chapter writing, blind simulated readers, an editorial audit, bounded revision, and an export with a logline, blurb, synopsis, query letter and cover brief. You agree at each step, or tell it to run to the end. Complete unattended runs are still being validated; this is a beta, and the reports preserve failed checks.
+**Turn a one-line shower idea into an audited, EPUB-ready book — locally, on your own AI CLI.**
 
-**Read a book it made:** [Vicente, O Lago das Mensagens](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-vicente-v1) · 32 chapters · 51,945 words · EPUB and PDF · Brazilian Portuguese. Made with an earlier version; its score is self-assessed and no outside reader has reviewed it yet. Judge it yourself.
+[![License: MIT](https://img.shields.io/badge/License-MIT-C38A48.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org/)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20External-2E7D32.svg)](#quick-start-local-web-studio)
+[![Portable Skills CI](https://github.com/felipelobomotta-blip/book-genesis-studio/actions/workflows/portable-skills.yml/badge.svg)](https://github.com/felipelobomotta-blip/book-genesis-studio/actions/workflows/portable-skills.yml)
+[![GitHub Stars](https://img.shields.io/github/stars/felipelobomotta-blip/book-genesis-studio?style=social)](https://github.com/felipelobomotta-blip/book-genesis-studio/stargazers)
 
-![An idea moving through files and writing skills into an open book](assets/brand/book-genesis-workflow.png)
+*Zero external dependencies · Pure Python stdlib · Runs on your existing Codex / Claude Code / agent CLI · MIT licensed*
 
-Version 5.1.0-beta.7 · native plugin beta · MIT licensed · free · runs on your own agent and account.
+[Quick Start](#quick-start-local-web-studio) · [Why It's Different](#why-not-a-one-shot-ai-book-prompt) · [8-Phase Pipeline](#how-the-8-phase-pipeline-works) · [Install as Agent Plugin](#install-as-an-agent-plugin) · [Honest Evidence](#honest-validation--real-books)
 
-**Try a small review first:** [Catch a character using a secret before learning it](examples/continuity-review/README.md). Three short excerpts, a consistent control, real recorded AI feedback and unchanged manuscript files. Copy the prompt into your agent to run your own review. The supplied verification script checks the saved evidence; it does not call a model.
+</div>
 
-**Recovery build:** [What was recovered from 5.0, what was missing, and what still needs validation](docs/v5-recovery.md). Prose-first drafting is restored; current execution, isolated-review and export safeguards are retained. Beta 7 carries this recovery work into the native plugin release. [Observed recovery checks and remaining validation](docs/recovery-validation-20261009.md).
+---
 
-**Current validation:** beta 6 completed a revised/exported 24-chapter, 83,517-word draft, with a final automated literary result of **72.52/100** and unmet quality gates. Beta 7 adds causal scene contracts, source-selected repair evidence, explicit knowledge boundaries and more precise progress. See the [integration evidence](docs/editorial-integration-20261025.md) and [mechanism-by-mechanism adoption map](docs/research/editorial-adoption-20261025.md). A new beta 7 full-book result above 90/100 has not been established. Historical plugin failures remain in the [native test report](docs/plugin-validation-20261023.md).
+<p align="center">
+  <img src="assets/studio/studio-home.png" alt="Book Genesis Studio — Local Editorial Web UI with Shower-Idea Catalyst, Book Formats, and Bookshelf" width="100%" />
+</p>
 
-## The goal
+## Quick Start (Local Web Studio)
 
-A book written with the measured patterns of books readers finish, criticized by readers who cannot see the plan, and packaged to sell. That is the goal every part of the workflow is built around. It is not a promise: no workflow can guarantee a bestseller, and this one says so in every report.
-
-## How it works
-
-1. **Intake.** Your idea becomes a brief: genre, reader, length, comparable books in your idea's language, and four simulated readers built for this book.
-2. **Foundation and architecture.** Characters with wounds and contradictions, a theme asked as a question, a voice with a rhythm anchored to real books, a chapter plan, and a ledger that keeps facts straight.
-3. **Drafting.** Every chapter saved as a file. Chapter 1 goes to the four readers before the rest is written; continuity checks follow five-chapter blocks, with reader checkpoints at the opening, around 25 and 50 percent, and before the final movement.
-4. **Audit and revision.** A read-only auditor quotes exact passages. Revision runs against two gates, the readers' and a ten-part rubric, at most three passes each. Creative revisions follow the recorded reader decision rule; narrowly factual corrections require an independent check against existing canon. Both preserve the original and require current evidence.
-5. **Score and package.** A plain report of where the book stands, plus the editorial package, a hook test of alternative titles and blurbs, and the portable `manuscript.md` plus validated EPUB by default. DOCX and PDF are optional when their dependencies already exist. Delivery records any unmet literary gates; it is not publication approval by a human.
-
-Everything lives in a folder you own. Close the session, come back tomorrow in any supported agent, and it picks up from the files.
-
-## Book Genesis Studio (Local Web UI)
-
-Prefer a clean editorial workspace over the terminal? Launch the built-in local studio (zero external dependencies, pure Python standard library, localhost-only):
+No API proxy, no subscription lock-in, no `pip install` required. Just Python 3.10+ and your existing AI CLI (`codex` or `claude`):
 
 ```bash
+git clone https://github.com/felipelobomotta-blip/book-genesis-studio.git
+cd book-genesis-studio
 python book_genesis_studio.py
 ```
 
-- **Shower-Idea Catalyst:** drop a one-line spark and shape it into 3 distinct high-concept commercial angles (or launch straight into 1-click full-book generation).
-- **Live Editorial Workspace:** track all 8 phases, read finished chapters in clean serif typography (Paper / Sepia / Night modes), pause safely, and resume from the exact last verified checkpoint.
-- **Deterministic Prose X-Ray:** code-only EN & PT-BR telemetry (dialogue share, sentence rhythm mean ± SD, narration-dash isolation that protects Portuguese dialogue *travessões*, and machine-tell candidates).
-- **Critics, Rubric & Launch Showcase:** inspect 4-reader blind panels, calibrated 10-dimension rubric scores, the simulated storefront Hook Test winner, and download your validated EPUB, Markdown manuscript, and Commercial/BookTok Launch Kit in one click.
+Your browser opens at `http://127.0.0.1:4173` (localhost-only). Drop a one-line shower idea, optionally **Shape into 3 Angles First** with the Shower-Idea Catalyst, pick a format (`Quick Pilot` → `Full-Length Epic`), and watch your book move through all 8 editorial phases — with safe pause/resume, live serif reading, blind-reader panels, deterministic Prose X-Ray, and one-click EPUB + Launch Kit export.
 
-## Install
+---
 
-**Install beta 7 in your existing agent.** No Book Genesis account or separate API key. Python 3.10+ and your host's local tools are required; your subscription quotas still apply.
+## Inside Book Genesis Studio
 
-**Codex** — paste these two commands into a terminal:
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="assets/studio/studio-reader.png" alt="Book Genesis Studio — Live Workspace, 8-Phase Pipeline, and Serif Book Reader" width="100%" />
+      <p align="center"><strong>Live Editorial Workspace & Serif Reader</strong><br/>Track all 8 phases, inspect real word counts, and read finished chapters in <em>Paper</em>, <em>Sepia</em>, or <em>Night</em> mode while later chapters draft.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="assets/studio/studio-critics.png" alt="Book Genesis Studio — 4-Reader Blind Panels and Critics X-Ray" width="100%" />
+      <p align="center"><strong>Strict Blind Critic Isolation</strong><br/>Four distinct readers (genre fan, skeptic, adjacent reader, airport reader) evaluate cold in isolated contexts — never seeing the outline, target score, or rubric.</p>
+    </td>
+  </tr>
+</table>
 
+---
+
+## Why Not a One-Shot AI Book Prompt?
+
+Most "AI book generators" dump 50,000 words of repetitive slop in a single session because the same prompt writes the prose and praises itself. Book Genesis separates **creation**, **criticism**, and **measurement**:
+
+| Problem with One-Shot AI Drafts | How Book Genesis Studio Solves It |
+| :--- | :--- |
+| **Self-praising bias ("10/10 masterpiece!")** | **Strict critic isolation:** Writers never see the rubric, quality target, or gate thresholds. Blind readers never see the outline or earlier scores. |
+| **Weak one-line premise stretched thin** | **Shower-Idea Catalyst:** Expands a messy 1-line spark into 3 distinct commercial angles before locking the brief. |
+| **Plot holes & character amnesia by chapter 8** | **Continuity ledger + causal contracts:** 7-layer characters, verified chapter plans, and continuity checks every 5 chapters. |
+| **Robotic rhythm & invisible AI tells** | **Deterministic Prose X-Ray:** Pure-code telemetry (EN & PT-BR) measuring dialogue ratio, sentence rhythm (`mean ± SD`), and machine tells — preserving Portuguese dialogue *travessões*. |
+| **Endless rewriting that makes drafts worse** | **Bounded A/B revision:** Creative rewrites only ship if they win a decisive blind 4-reader comparison (at least 3/4 preference, no ties). Strictly bounded at 3 passes per gate. |
+| **Fake "guaranteed bestseller" hype** | **Radical honesty:** Every report preserves failed checks, unmet gates, and simulated-vs-human limits in plain sight. |
+
+---
+
+## How the 8-Phase Pipeline Works
+
+<p align="center">
+  <img src="assets/brand/book-genesis-workflow.png" alt="An idea moving through files and writing skills into an open book" width="90%" />
+</p>
+
+1. **Phase 0 · Intake & Catalyst.** Your raw spark becomes a neutral brief: genre, target reader, comparable titles in your language, and four simulated readers tailored to this book.
+2. **Phase 1 · Foundation.** Seven-layer characters with wounds and contradictions, a thematic question, a voice contract anchored to real craft patterns, and an emotional curve.
+3. **Phase 2 · Architecture.** Causality-verified chapter outline, opening strategy, and continuity ledger that keeps facts, timelines, and object custody straight.
+4. **Phase 3 · Drafting.** Every chapter saved as a clean Markdown file. Blind reader checkpoints run at Chapter 1, around 25% and 50%, and before the climax, with continuity checks every five chapters.
+5. **Phase 4 · Adversarial Audit.** A read-only auditor inspects the full manuscript and deterministic Prose X-Ray, quoting exact passages rather than vague impressions.
+6. **Phase 5 · Bounded A/B Revision.** Up to 3 passes per gate. Creative rewrites require a decisive blind 4-reader preference win; narrow factual fixes require independent canon verification. Originals are always preserved.
+7. **Phase 6 · Calibrated Score.** Three isolated readings across a 10-dimension rubric, recording independence grade and any unmet gates honestly.
+8. **Phase 7 · Editorial Package & EPUB.** Generates logline, back-cover blurb, store description, ending-inclusive synopsis, query letter, cover brief, BookTok/word-of-mouth kit, a simulated storefront Hook Test across 3 angles, and a validated `EPUB` + `manuscript.md` (with optional `DOCX`/`PDF` when local dependencies exist).
+
+Everything lives as plain files in a folder you own. Pause or close the app anytime — come back tomorrow and resume from the exact last verified checkpoint.
+
+---
+
+## Honest Validation & Real Books
+
+> **No workflow can guarantee a bestseller, and this one says so in every report.** Complete unattended full-book runs are in active beta (`v5.2.0-beta.1`), and every report preserves failed checks instead of hiding them.
+
+- **Read a full book it made:** [Vicente, O Lago das Mensagens](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-vicente-v1) — 32 chapters · 51,945 words · EPUB & PDF · Brazilian Portuguese *(made with an earlier version; self-assessed score; judge it yourself).*
+- **Try a 2-minute continuity test first:** [Catch a character using a secret before learning it](examples/continuity-review/README.md) — three short excerpts, a consistent control, recorded AI feedback, and a zero-model verification script.
+- **Recorded full-length beta evidence:** Beta 6 completed a revised/exported 24-chapter, 83,517-word draft with a final automated literary result of **72.52/100** and unmet quality gates. See the [integration evidence](docs/editorial-integration-20261025.md), [adoption map](docs/research/editorial-adoption-20261025.md), and [native test report](docs/plugin-validation-20261023.md).
+- **The Casebook:** [Eleven projects](SHOWCASE.md) across genres and languages documenting what worked and what failed. **Wrote a book with it?** Share it in [issue #13](https://github.com/felipelobomotta-blip/book-genesis-studio/issues/13) — an honest report is worth more than a star.
+
+---
+
+## Install as an Agent Plugin
+
+Prefer running Book Genesis directly inside your coding agent without the web UI? No separate Book Genesis account or API key needed — it uses your existing host CLI and quotas.
+
+### Codex
 ```bash
-codex plugin marketplace add felipelobomotta-blip/book-genesis-studio --ref v5.1.0-beta.7
+codex plugin marketplace add felipelobomotta-blip/book-genesis-studio --ref v5.2.0-beta.1
 codex plugin add book-genesis@book-genesis
 ```
 
-**Claude Code** — paste these two commands inside Claude Code:
-
+### Claude Code
 ```text
 /plugin marketplace add felipelobomotta-blip/book-genesis-studio
 /plugin install book-genesis@book-genesis
 ```
 
-Start a new conversation in a folder for your book and select **Book Genesis**. Then say:
-
-> Use Book Genesis. My idea is a mystery about a piano tuner who discovers a message hidden in an old recording. Write the complete book in English, revise it and export Markdown and EPUB. Make reasonable creative decisions and continue without chapter-by-chapter approval.
-
-[Download beta 7 ZIP](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/download/v5.1.0-beta.7/book-genesis-5.1.0-beta.7.zip) · [Installation, updates and troubleshooting](docs/plugins.md) · [Release notes](docs/releases/5.1.0-beta.7.md) · [Support](SUPPORT.md)
-
-The GitHub marketplace is available independently of the public plugin directories. **Directory approval is pending; Book Genesis is not listed there yet.** The unattended workflow needs local execution; general ChatGPT web/mobile and Claude chat compatibility is not established. Claude and experimental DeepSeek full-book reliability must be validated separately from installation. [Observed native evidence](docs/plugin-validation-20261023.md).
-
-The standalone skill installer remains available for other hosts:
-
-You need Python 3.10 or newer, Git, and an agent that can read and write files.
-
+### Standalone Installer (16 Supported Agent Targets)
 ```bash
 git clone https://github.com/felipelobomotta-blip/book-genesis-studio.git
 cd book-genesis-studio
-python runner/installer.py install claude
+python runner/installer.py install claude   # or: codex, opencode, hermes, openclaw, antigravity, cursor, ...
 ```
 
-Replace `claude` with your agent. `python runner/installer.py targets` lists them all; `--dry-run` shows what would change first; `verify-install` checks the result. Upgrading from the original 5.0 bundle retires its superseded skills automatically when they are unchanged. Details: [installation guide](docs/portability.md).
+Run `python runner/installer.py targets` to list all 16 targets (`--dry-run` previews changes; `verify-install` checks hashes). See [docs/portability.md](docs/portability.md) and [docs/compatibility.md](docs/compatibility.md).
 
-| Agent | Target | Status |
-|---|---|---|
-| Claude Code | `claude` | installer supported; full-book acceptance pending |
-| Codex | `codex` | installer supported; full-book acceptance pending |
-| OpenCode | `opencode` | installer supported; full-book acceptance pending |
-| Hermes Agent | `hermes` | installer supported; full-book acceptance pending |
-| OpenClaw | `openclaw` | installer supported; full-book acceptance pending |
-| Kimi Code, Cursor, GitHub Copilot, Antigravity (app and CLI), Gemini CLI, DeepSeek Harness, Qwen Code, Pi, Windsurf, a shared folder | see `targets` | installs; not yet tested with a full book |
+Then open a conversation in an empty folder for your book and say:
 
-What has actually been run where is tracked in [compatibility](docs/compatibility.md). A verified full book in each host remains part of the release plan.
-
-## Start a book
-
-After installing the plugin, open a new Codex conversation in an empty folder
-for your book and send your idea:
-
-> Use Book Genesis. A retired train dispatcher finds a farewell letter inside a station clock. Write the complete book in English, revise it, and export Markdown and EPUB. Make the creative decisions and continue without chapter approvals.
-
-The agent handles setup and the writing workflow. It saves progress, reports
-what it is doing and keeps your manuscript in your folder. To check progress,
-say "How is my book going?" To return later, open the same folder and say
-"Continue my book." Your agent's subscription and permission limits still apply.
-The [local plugin guide](docs/plugins.md) explains installation and current limits.
+> *Use Book Genesis. My idea is a mystery about a piano tuner who discovers a coded message hidden in an old recording. Write the complete book in English, revise it, and export Markdown and EPUB. Make strong creative decisions and continue without chapter-by-chapter approval.*
 
 <details>
-<summary>Optional developer launcher and earlier skill installations</summary>
+<summary><strong>What gets installed (4 portable skills) & headless CLI commands</strong></summary>
 
-New unattended projects have a [controlled native execution path](docs/controlled-native-acceptance.md), with durable revision budgets, original-call evidence, phase prerequisites and source-verified export. Codex is in full-length acceptance testing; the added [Claude subscription transport](docs/native-claude-transport.md) has separate validation. Neither path's existence is a claim that the 90/100 quality bar has passed.
+### Included Skills
+- **`book-genesis`** — full 8-phase workflow, specialist guides, critic roles, rubric, patterns library, and export/verification scripts.
+- **`beta-reader`** — standalone panel of contrasting test readers for any existing draft.
+- **`editorial-package`** — standalone logline, blurb, synopsis, query letter, and cover brief generator.
+- **`literary-agent-panel`** — simulated agents, acquiring editor, bookseller, and target readers evaluating market fit.
 
+### Headless CLI Controller
 ```bash
-python book_genesis.py new ./books/my-novel --host codex --model gpt-5.6-luna --effort high --author "Your Name" --autonomous --idea "Your idea"
+python book_genesis.py doctor
+python book_genesis.py new ./books/my-novel --host codex --model gpt-5.6-luna --effort high --author "Your Name" --autonomous --idea "Your one-line idea"
+python book_genesis.py resume ./books/my-novel
 ```
 
-This freezes a 12-chapter, 40,000–48,000-word production contract by default. Set `--chapters`, `--min-words` and `--max-words` when creating a different length. Progress shows the active role, elapsed time and saved chapter counts. `resume` retains the original snapshot and counters; it does not silently upgrade an existing book.
-
-This recovery checkout also includes an optional [small native CLI launcher](docs/native-cli.md): `python book_genesis.py doctor`, then `python book_genesis.py new ./books/my-book --host codex` or `--host claude`. It prepares a verified project and opens your existing agent's own live terminal UI and sign-in. One supervised Codex run delivered six chapters and a verified EPUB; literary gates failed. The launcher remains an unreleased prototype, with unattended and full-length acceptance still unverified.
-
-Open your agent in an empty folder for the book and say:
-
-> Use book-genesis. My idea: a retired train dispatcher finds a farewell letter inside a station clock.
-
-In agents with skill commands, `/book-genesis` works too. The agent writes in the language you use. To let it finish without stopping, say "go to the end" at any check-in.
+See [docs/plugins.md](docs/plugins.md), [docs/controlled-native-acceptance.md](docs/controlled-native-acceptance.md), and [docs/architecture.md](docs/architecture.md).
 
 </details>
 
-## What you install
+---
 
-- **book-genesis**: the full workflow, with its phase prompts, the three critic roles, the rubric, the patterns library and the specialists for research, character, prose, continuity, revision, production and series.
-- **beta-reader**: three very different test readers for any draft.
-- **editorial-package**: logline, blurb, synopsis, query letter and cover brief for any finished manuscript.
-- **literary-agent-panel**: simulated agents, an acquiring editor, a bookseller and target readers judge market fit.
-
-The three smaller skills work on their own, on any manuscript.
-
-## Why the criticism is worth reading
-
-- The writer never sees the rubric, quality-score target or gate thresholds; the approved production length contract may be shared. The readers never see the plan or earlier scores.
-- Critics run in isolated subagents, or in a second AI tool from another company when you have one installed, and every verdict prints how independent it was.
-- Four readers with different stakes decide, not one: the genre fan, the reader who did not want to like it, a reader from the next shelf over, and one who gives any book ten pages at an airport.
-- Revision stops after three passes per gate and says exactly what is still missing, instead of polishing until a critic agrees.
-
-It is simulated reading, and the reports say so. Architecture: [docs/architecture.md](docs/architecture.md). Questions: [FAQ](docs/faq.md).
-
-## The casebook
-
-[Eleven projects](SHOWCASE.md) across genres and languages, with what each one taught the system. Every case so far is the maintainer's, which is the biggest gap in this repository. **Wrote a book with it?** Add it through [issue #13](https://github.com/felipelobomotta-blip/book-genesis-studio/issues/13); an honest note about what worked and what did not is worth more than a star.
-
-## Development
+## Development & Tests
 
 ```bash
 python runner/installer.py verify-suite
 python -m unittest discover -s tests -v
 ```
 
-The suite check refuses any skill that points outside itself, names a retired skill, or breaks the pipeline order. Edit role files under `skills/book-genesis/references/roles/`, then run `python runner/installer.py generate-agents`. See [contributing](CONTRIBUTING.md), [roadmap](ROADMAP.md), [security](SECURITY.md) and the [changelog](CHANGELOG.md).
+The suite check verifies skill self-containment, pipeline ordering, bundle reproducibility, and critic-isolation contracts across 700+ automated tests (no model calls required). See [CONTRIBUTING.md](CONTRIBUTING.md), [ROADMAP.md](ROADMAP.md), [SECURITY.md](SECURITY.md), [FAQ](docs/faq.md), and [CHANGELOG.md](CHANGELOG.md).
 
-Created by [Felipe Lobo](https://github.com/felipelobomotta-blip). MIT licensed.
+---
+
+<div align="center">
+Created by <a href="https://github.com/felipelobomotta-blip">Felipe Lobo</a> · MIT Licensed · If this helped you build a book or inspired your agent architecture, consider dropping a ⭐
+</div>

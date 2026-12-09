@@ -979,6 +979,17 @@ async function openBook(slug, opts = {}) {
   renderPackage(d, isComplete);
 }
 
+function formatDuration(totalSec) {
+  const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const remS = s % 60;
+  if (m < 60) return `${m}m ${remS}s`;
+  const h = Math.floor(m / 60);
+  const remM = m % 60;
+  return `${h}h ${remM}m`;
+}
+
 function renderLiveOverview(d, isComplete) {
   const run = d.runner || {};
   const act = (d.status && d.status.activity && d.status.activity.requests) || [];
@@ -986,7 +997,7 @@ function renderLiveOverview(d, isComplete) {
 
   if (run.running) {
     const activeLabel = act.length ? act[0].label : 'Running next editorial step…';
-    const secs = act.length && act[0].seconds_since_reserved != null ? ` · ${act[0].seconds_since_reserved}s` : '';
+    const secs = act.length && act[0].seconds_since_reserved != null ? ` · ${formatDuration(act[0].seconds_since_reserved)}` : '';
     banner.innerHTML = `
       <div>
         <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ok);">Autonomous production running</div>

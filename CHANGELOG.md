@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.2.0-beta.1 — 2026-12-09
+
+- **Book Genesis Studio (Local Web UI):** Added `python book_genesis_studio.py` — a zero-dependency, pure Python stdlib local editorial web app (`127.0.0.1:4173`) with a warm bookstore interface, visual format presets (`Quick Pilot` through `Full-Length Epic`), live 8-phase editorial timeline, serif book reader (`Paper` / `Sepia` / `Night` themes), blind-reader panel inspector, rubric visualizer, one-click blurb copier, and validated EPUB + Launch Kit export.
+- **Shower-Idea Catalyst:** Turns a raw one-line spark into 3 distinct high-concept commercial angles via an isolated read-only host call before locking the brief.
+- **Deterministic Prose X-Ray (EN & PT-BR):** Pure-code telemetry measuring dialogue share, sentence rhythm (`mean ± SD`), narration-dash isolation that preserves Portuguese dialogue *travessões*, and mechanical tell candidates.
+- **Background Studio Execution Manager:** Safe start, pause, resume from last verified checkpoint, and proven-dead lock recovery from the browser without touching the terminal.
+- **Editorial & Revision Alignment:** Aligned draft comparison documentation with `decide_comparison.py`, mapped schema-5 revision partition manifests consistently, and made opening-chapter checkpoint revision opt-in to preserve strict reader evidence reuse contracts.
+
 ## 5.1.0-beta.7 — 2026-10-26
 
 - Native Codex and Claude Code marketplace manifests, a reproducible allowlisted ZIP and pinned Codex installation instructions.
