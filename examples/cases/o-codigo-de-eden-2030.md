@@ -3,11 +3,10 @@
 ## Snapshot
 
 - **Genre:** Speculative thriller / mythological urban high fantasy
-- **Language:** PT-BR
-- **Delivered length:** **91,135 prose words** (`whitespace_split_prose_v2`, contract `90,000–110,000`)
+- **Languages:** **PT-BR** (`91,135` words, `327` pages) + **EN-US** (`86,003` words, `325` pages — *The Eden Code: 2030*)
 - **Chapters:** **25 / 25** complete chapters
 - **Pipeline:** **Book Genesis `v5.2.0-beta.1`**, full Phases 0–7 + editorial layout & print wrap
-- **Public release (EPUB 3 + 14×21 cm PDF + print cover):** [case-eden-2030-v1](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-eden-2030-v1)
+- **Public bilingual release (PT-BR + EN EPUB 3, 14×21 cm PDFs & print wraps):** [case-eden-2030-v1](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-eden-2030-v1)
 - **Blind-reader panels (`verify_book.py --check reviews: current, 0 errors`):** **4 / 4 PASS** (`opening 3/4`, `quarter-r4 3/4`, `midpoint-r1 3/4`, `prefinal-r1 3/4` — **zero `no` votes**)
 - **Genesis Score V2 (3 independent evaluators, Grade B, `-0.8` calibration):** **8.01 raw / 7.21 calibrated** (internal `8.50` gate honestly recorded as `warning` / `Gates not met`)
 - **Independence:** `Isolated subagent`, **Grade B** (read-only isolated contexts, isolation canary `passed`)
