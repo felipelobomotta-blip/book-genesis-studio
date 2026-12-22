@@ -91,10 +91,34 @@ Everything lives as plain files in a folder you own. Pause or close the app anyt
 
 > **No workflow can guarantee a bestseller, and this one says so in every report.** Complete unattended full-book runs are in active beta (`v5.2.0-beta.1`), and every report preserves failed checks instead of hiding them.
 
-- **Read a full book it made:** [Vicente, O Lago das Mensagens](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-vicente-v1) — 32 chapters · 51,945 words · EPUB & PDF · Brazilian Portuguese *(made with an earlier version; self-assessed score; judge it yourself).*
+<table>
+  <tr>
+    <td width="22%" align="center" valign="middle">
+      <a href="https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-eden-2030-v1">
+        <img src="web/covers/the-eden-code-2030.jpg" alt="The Eden Code: 2030 — English Edition Cover" width="150" />
+      </a>
+    </td>
+    <td width="22%" align="center" valign="middle">
+      <a href="https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-eden-2030-v1">
+        <img src="web/covers/o-codigo-de-eden-2030.jpg" alt="O Código de Éden: 2030 — Portuguese Edition Cover" width="150" />
+      </a>
+    </td>
+    <td width="56%" valign="top">
+      <strong>Case 12 · The Eden Code: 2030 / O Código de Éden: 2030</strong><br/>
+      <em>Full bilingual speculative thriller &amp; mythological urban fantasy — built end-to-end with <code>v5.2.0-beta.1</code>.</em><br/><br/>
+      • <strong>PT-BR:</strong> 91,135 words · 327 pages · <strong>EN-US:</strong> 86,003 words · 325 pages<br/>
+      • <strong>Blind readers:</strong> 4/4 checkpoints passed (<code>3/4 yes</code>, zero <code>no</code> votes)<br/>
+      • <strong>Honest Genesis Score V2:</strong> 8.01 raw / <strong>7.21 calibrated</strong> (−0.8, <code>Gates not met</code> vs. 8.50)<br/>
+      • <strong>8 downloadable files:</strong> viral EPUB 3s, 14×21 cm print PDFs &amp; 300 DPI print wraps.<br/><br/>
+      <a href="https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-eden-2030-v1"><strong>Download both editions →</strong></a> &nbsp;·&nbsp; <a href="examples/cases/o-codigo-de-eden-2030.md"><strong>How it was made →</strong></a>
+    </td>
+  </tr>
+</table>
+
+- **Also read Case 11:** [Vicente, O Lago das Mensagens](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-vicente-v1) — 32 chapters · 51,945 words · EPUB & PDF · Brazilian Portuguese *(earlier version; self-assessed score; judge it yourself).*
 - **Try a 2-minute continuity test first:** [Catch a character using a secret before learning it](examples/continuity-review/README.md) — three short excerpts, a consistent control, recorded AI feedback, and a zero-model verification script.
 - **Recorded full-length beta evidence:** Beta 6 completed a revised/exported 24-chapter, 83,517-word draft with a final automated literary result of **72.52/100** and unmet quality gates. See the [integration evidence](docs/editorial-integration-20261025.md), [adoption map](docs/research/editorial-adoption-20261025.md), and [native test report](docs/plugin-validation-20261023.md).
-- **The Casebook:** [Eleven projects](SHOWCASE.md) across genres and languages documenting what worked and what failed. **Wrote a book with it?** Share it in [issue #13](https://github.com/felipelobomotta-blip/book-genesis-studio/issues/13) — an honest report is worth more than a star.
+- **The Casebook:** [Twelve projects](SHOWCASE.md) across genres and languages documenting what worked and what failed. **Wrote a book with it?** Share it in [issue #13](https://github.com/felipelobomotta-blip/book-genesis-studio/issues/13) — an honest report is worth more than a star.
 
 ---
 
