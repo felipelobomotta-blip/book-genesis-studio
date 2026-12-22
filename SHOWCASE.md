@@ -1,10 +1,14 @@
 # Book Genesis Casebook
 
-This showcase documents 11 book projects used to stress-test Book Genesis across genres, languages, and pipeline versions. Some cases have public artifacts in this repository. Others are local production cases summarized without private manuscript text.
+This showcase documents 12 book projects used to stress-test Book Genesis across genres, languages, and pipeline versions. Some cases have public artifacts in this repository. Others are local production cases summarized without private manuscript text.
 
-Case 11 (Vicente) is the only one that ran to the end of the pipeline and produced a complete publication package. Its score is still system self-assessment, and no external reader has evaluated it — see the limits section in that case file.
+Cases 11 (Vicente) and 12 (O Código de Éden: 2030) ran the pipeline to the end and produced complete publication packages. Their scores remain honest system self-assessments, and no external human reader has evaluated them — see the limits section in each case file.
 
-Read the one finished book yourself: the EPUB and PDF of case 11 are in the [case-vicente-v1 release](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-vicente-v1). Every case so far is the maintainer's own; community cases are welcome through [issue #13](https://github.com/felipelobomotta-blip/book-genesis-studio/issues/13).
+Read the finished books yourself:
+- Case 12 (**91,135 words, PT-BR, v5.2.0-beta.1**): viral EPUB 3, 327-page 14×21 cm PDF, and full open print wrap in the [case-eden-2030-v1 release](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-eden-2030-v1).
+- Case 11 (**51,945 words, PT-BR, V5**): EPUB and PDF in the [case-vicente-v1 release](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-vicente-v1).
+
+Every case so far is the maintainer's own; community cases are welcome through [issue #13](https://github.com/felipelobomotta-blip/book-genesis-studio/issues/13).
 
 ## Summary
 
@@ -21,6 +25,7 @@ Read the one finished book yourself: the EPUB and PDF of case 11 are in the [cas
 | 9 | Agenda 2030 | apocalyptic sci-fi/fantasy | EN | portable-agent foundation | large-scale concept needs RAG/foundation calibration before drafting |
 | 10 | The Source Code | literary sci-fi thriller | EN | V4/V5 production | long revision loops revealed diminishing returns |
 | 11 | Vicente — O Lago das Mensagens | spiritist fiction | PT-BR | V5 production, Phase 6 complete | a floor that moves on counted defects (8.2 -> 8.6) is a different claim than one that moves on re-reading |
+| 12 | O Código de Éden: 2030 | speculative thriller / mythological fantasy | PT-BR | `v5.2.0-beta.1`, Phases 0–7 + print wrap | 4/4 blind-reader panels flipped to `PASS` (`3/4 yes`), honest Genesis Score V2 (`8.01` raw / `7.21` calibrated, `Gates not met` kept transparent) |
 
 ## Public Artifact Sets
 
@@ -54,7 +59,8 @@ The newer production cases are summarized in [examples/cases/](examples/cases/):
 - [Iron Core](examples/cases/iron-core.md)
 - [The Saltwater Loaf](examples/cases/saltwater-loaf.md)
 - [Agenda 2030](examples/cases/agenda-2030.md)
-- [Vicente — O Lago das Mensagens](examples/cases/vicente-mensagens.md) — the only case delivered through Phase 6
+- [Vicente — O Lago das Mensagens](examples/cases/vicente-mensagens.md) — delivered through Phase 6
+- [O Código de Éden: 2030](examples/cases/o-codigo-de-eden-2030.md) — full `91,135`-word novel delivered through Phase 7 + Economist×Cinema print wrap (`case-eden-2030-v1`)
 
 ## What The Cases Changed
 
