@@ -5,7 +5,7 @@ This showcase documents 12 book projects used to stress-test Book Genesis across
 Cases 11 (Vicente) and 12 (O Código de Éden: 2030) ran the pipeline to the end and produced complete publication packages. Their scores remain honest system self-assessments, and no external human reader has evaluated them — see the limits section in each case file.
 
 Read the finished books yourself:
-- Case 12 (**91,135 words, PT-BR, v5.2.0-beta.1**): viral EPUB 3, 327-page 14×21 cm PDF, and full open print wrap in the [case-eden-2030-v1 release](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-eden-2030-v1).
+- Case 12 (**PT-BR 91,135 words + EN 86,003 words, v5.2.0-beta.1**): viral EPUB 3, 14×21 cm PDFs, and full open print wraps in both languages in the [case-eden-2030-v1 release](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-eden-2030-v1).
 - Case 11 (**51,945 words, PT-BR, V5**): EPUB and PDF in the [case-vicente-v1 release](https://github.com/felipelobomotta-blip/book-genesis-studio/releases/tag/case-vicente-v1).
 
 Every case so far is the maintainer's own; community cases are welcome through [issue #13](https://github.com/felipelobomotta-blip/book-genesis-studio/issues/13).
@@ -25,7 +25,7 @@ Every case so far is the maintainer's own; community cases are welcome through [
 | 9 | Agenda 2030 | apocalyptic sci-fi/fantasy | EN | portable-agent foundation | large-scale concept needs RAG/foundation calibration before drafting |
 | 10 | The Source Code | literary sci-fi thriller | EN | V4/V5 production | long revision loops revealed diminishing returns |
 | 11 | Vicente — O Lago das Mensagens | spiritist fiction | PT-BR | V5 production, Phase 6 complete | a floor that moves on counted defects (8.2 -> 8.6) is a different claim than one that moves on re-reading |
-| 12 | O Código de Éden: 2030 | speculative thriller / mythological fantasy | PT-BR | `v5.2.0-beta.1`, Phases 0–7 + print wrap | 4/4 blind-reader panels flipped to `PASS` (`3/4 yes`), honest Genesis Score V2 (`8.01` raw / `7.21` calibrated, `Gates not met` kept transparent) |
+| 12 | O Código de Éden: 2030 / The Eden Code: 2030 | speculative thriller / mythological fantasy | PT-BR + EN | `v5.2.0-beta.1`, Phases 0–7 + print wraps | 4/4 blind-reader panels flipped to `PASS` (`3/4 yes`), honest Genesis Score V2 (`8.01` raw / `7.21` calibrated, `Gates not met` kept transparent), full bilingual release |
 
 ## Public Artifact Sets
 
