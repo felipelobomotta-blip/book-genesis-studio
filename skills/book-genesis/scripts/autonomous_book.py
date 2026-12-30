@@ -97,6 +97,10 @@ def _chapter_emotional_curve_view(text: str, through_chapter: int, total_chapter
     return "\n".join(kept).strip()
 
 
+class _CheckpointPause(Exception):
+    """Paused cleanly at a user-configured collaborative checkpoint."""
+
+
 class BookWorkflow:
     def __init__(self, root: Path, command: dict, *, chapters: int, min_words: int, max_words: int,
                  quality_target: float = 8.5, weighted_quality_target: float | None = None, transport=None):
@@ -174,6 +178,29 @@ class BookWorkflow:
         self.journal.check_canonical()
         return result
 
+    def _checkpoint_approved(self, gate: str) -> bool:
+        approvals_path = self.root / ".book-genesis/studio-approvals.json"
+        if not approvals_path.is_file():
+            return False
+        data = read_json(approvals_path)
+        approved = data.get("approved", {}) if isinstance(data, dict) else {}
+        return bool(approved.get(gate))
+
+    def _check_gate(self, gate: str, summary: str) -> None:
+        gates = self.config.get("checkpoint_gates") or []
+        if gate not in gates or self._checkpoint_approved(gate):
+            return
+        self.journal.data.update(status="awaiting_approval", pending_checkpoint=gate, checkpoint_summary=summary, error=None)
+        self.journal.save()
+        self.state["collaboration"].update(mode="collaborative", waiting_for_author=True, waiting_reason=gate)
+        self.sync()
+        atomic(self.root / "DELIVERY_STATUS.md", (
+            f"# Awaiting author approval: {gate}\n\n{summary}\n\n"
+            "Review the manuscript/artifacts in Book Genesis Studio and click Approve & Continue to proceed.\n"
+        ).encode("utf-8"))
+        self.log(f"Paused at checkpoint | {gate} | {summary}")
+        raise _CheckpointPause(gate)
+
     def finish(self, phase, evidence, outcome="completed"):
         self.journal.finish_phase(phase, evidence, outcome=outcome)
         self.sync()
@@ -241,6 +268,8 @@ class BookWorkflow:
             schema["required"].append("contract")
             packet = self.phase_packet(0, {"idea": self.config["idea"], "language": self.config["language"],
                 "chapters": self.contract["chapters"], "min_words": self.contract["min_words"], "max_words": self.contract["max_words"],
+                "working_title_hint": str(self.config.get("title") or ""),
+                "lock_title": bool(self.config.get("lock_title", False)),
                 "reference_metadata": research,
                 "author": self.config["author_name"], "collaboration": "autonomous; make reasonable creative assumptions and record them"})
             packet += "\nReturn the neutral story contract separately; the program renders the brief from it and the author's exact idea/length. "
@@ -265,11 +294,14 @@ class BookWorkflow:
                 f"{self.contract['chapters']} chapters; {self.contract['min_words']}-{self.contract['max_words']} prose words; {self.config['language']}.", ""]
             brief += [f"## {key.replace('_', ' ').title()}\n\n{value}\n" for key, value in data["contract"].items()]
             data["files"]["artifacts/00-brief.md"] = "\n".join(brief)
+            if bool(self.config.get("lock_title")) and str(self.config.get("title") or "").strip():
+                data["book"]["title"] = str(self.config["title"]).strip()
             self.publish_artifacts(data)
             self.state["project"].update(data["book"])
             freeze(self.root / "work/book-metadata.json", encoded(data["book"]))
             self.finish(0, [self.root / name for name in self.artifact_paths(0)] + [self.root / "work/book-metadata.json", research_path])
         if self.journal.data["phase"] == 1:
+            self._check_gate("phase_0_premise", "Brief, market map, and story engine are ready for author approval.")
             schema = artifact_schema(self.artifact_paths(1))
             response, _ = self.call("foundation", self.phase_packet(1, self.files(self.artifact_paths(0)))
                 + "\nKeep artifacts/03-characters.md and artifacts/05-voice.md thorough enough for full 7-layer character cards, "
@@ -549,6 +581,8 @@ class BookWorkflow:
                             self.log("Opening checkpoint warning | revised chapter 1 still below panel majority; continuing autonomously with recorded warning")
                     else:
                         self.log("Opening checkpoint warning | chapter 1 revision retained original; continuing autonomously with recorded warning")
+            if number == 1 and not (self.root / "manuscript/chapters/chapter-02.md").exists():
+                self._check_gate("ch1_opening", "Chapter 1 and its opening reader panel are ready for author review.")
             if number % 5 == 0 or number == count:
                 snap = self.snapshot(f"continuity-{number:02d}")
                 record = self.review(f"continuity-{number:02d}", self.neutral_sources(snap),
@@ -1393,9 +1427,14 @@ class BookWorkflow:
     def revision(self):
         if self.journal.data["phase"] != 5:
             return
-        measurement = self.measure(0)
+        author_measure_num = self.journal.data.get("author_measure_number")
+        if author_measure_num is not None:
+            self.log(f"Author repair cycle | re-measuring edited manuscript (measure-{author_measure_num})")
+            measurement = self.measure(int(author_measure_num))
+        else:
+            measurement = self.measure(0)
         for number in range(1, 4):
-            if measurement["passed"]:
+            if author_measure_num is not None or measurement["passed"]:
                 break
             new_pass = number > len(self.journal.data["passes"])
             row = self.journal.reserve_pass(number, panel_failed=not measurement["panel_passed"], rubric_failed=not measurement["rubric"]["passed"])
@@ -1516,10 +1555,14 @@ class BookWorkflow:
     def package(self):
         if self.journal.data["phase"] != 7:
             return
+        repair_seq = self.journal.data.get("author_repair_seq")
+        snapshot_key = f"delivery-r{repair_seq}" if repair_seq else "delivery"
+        pkg_key = f"editorial-package-r{repair_seq}" if repair_seq else "editorial-package"
+        hook_suffix = f"-r{repair_seq}" if repair_seq else ""
         schema = obj({"editorial_package": TEXT, "positioning": TEXT,
             "options": {**array(obj({"id": {"type": "integer", "enum": [1, 2, 3]}, "title": TEXT, "logline": TEXT, "blurb": TEXT})),
                         "minItems": 3, "maxItems": 3}})
-        snapshot = self.snapshot("delivery")
+        snapshot = self.snapshot(snapshot_key)
         packet = ("Prepare the book's editorial package. Use only this packet, no tools. Return JSON. "
             f"Write editorial_package, positioning and all three options in {self.config['language']}. "
             "editorial_package includes logline, back-cover blurb, online store description (150-char mobile hook, shelf categories and up to 7 non-trademarked search keywords), "
@@ -1536,14 +1579,14 @@ class BookWorkflow:
             if report["valid"] and sorted(row["id"] for row in read_json(path)["options"]) != [1, 2, 3]:
                 report.update(valid=False, errors=["Provide three package options numbered 1, 2, 3"])
             return report
-        response, _ = self.call("editorial-package", packet, schema, validate)
+        response, _ = self.call(pkg_key, packet, schema, validate)
         package = read_json(response)
         hooks = []
         first = " ".join(snapshot[0].read_text(encoding="utf-8").split()[2:252])
         custom_lenses = self.book_reader_lenses() or {}
         for persona, (reader, default_lens) in READERS.items():
             lens = custom_lenses.get(persona, default_lens)
-            report, _ = self.call("hook-" + persona, f"You are {reader}, {lens}. Use only this packet, no tools. "
+            report, _ = self.call("hook-" + persona + hook_suffix, f"You are {reader}, {lens}. Use only this packet, no tools. "
                 f"Return reader as the exact identity string {json.dumps(reader)}, with your opinions only in each option's reason (written in {self.config['language']}). "
                 "Include each option ID 1, 2, 3 exactly once. For each package, would you click, buy, and keep reading? "
                 "Give honest reasons. This is a simulated preference, not a sale.\n"
@@ -1569,8 +1612,12 @@ class BookWorkflow:
         freeze(self.root / "evaluations/delivery-verification.json", encoded(verified))
         self.finish(7, [self.root / "artifacts/12-editorial-package.md", self.root / "artifacts/13-positioning.md",
             receipt, self.root / "evaluations/delivery-verification.json"])
+        self.journal.data.pop("author_measure_number", None)
         self.journal.data.update(status="completed", finished_at=Journal.now())
         self.journal.save()
+        marker_path = self.root / ".book-genesis/author-edits.json"
+        if marker_path.is_file():
+            atomic(marker_path, encoded({"edited_chapters": {}, "repair_in_progress": None}))
         self.state["delivery"].update(status="exported", scope="complete_pipeline", receipt="delivery/export-receipt.json")
         self.sync()
         self.log(f"Finished | {self.metadata['title']} | complete manuscript and validated EPUB saved in delivery/")
@@ -1585,16 +1632,25 @@ class BookWorkflow:
                     raise WorkflowError("Previously completed delivery is missing or stale")
                 self.log("Completed book verified again; no model call needed")
                 return 0
-            self.journal.data["status"] = "running"
+            self.journal.data.update(status="running", pending_checkpoint=None, checkpoint_summary=None)
             self.journal.save()
+            self.state["collaboration"].update(
+                mode=self.config.get("collaboration_mode", self.config.get("collaboration", "autonomous")),
+                waiting_for_author=False,
+                waiting_reason="none",
+            )
             self.sync()
             self.log("Controlled native workflow | one owner | sequential fresh contexts | original responses retained")
             self.planning()
+            if self.journal.data["phase"] == 3 and not (self.root / "manuscript/chapters/chapter-01.md").exists():
+                self._check_gate("phase_2_outline", "Character cards, outline, continuity ledger, and opening strategy are ready for author review.")
             self.draft()
             self.initial_audit()
             self.revision()
             self.final_score()
             self.package()
+            return 0
+        except _CheckpointPause:
             return 0
         except (Exception, KeyboardInterrupt) as exc:
             waiting = isinstance(exc, KeyboardInterrupt) and self.journal.data["status"] == "waiting_for_provider"

@@ -28,6 +28,8 @@ for _p in (ROOT, SCRIPTS):
 from launcher.cli import LOCK, SKILLS, _install_path, _write_json, read_project
 from runner.distribution import install_suite, verify_install
 from run_host_call import _pid_state, _terminate_and_reap_owned
+from studio.workbench import content_sha256, prepare_author_repair_cycle
+from verify_book import verify_book
 
 
 def _now() -> str:
@@ -206,7 +208,26 @@ class StudioRunnerManager:
 
             journal = _read_json_optional(book_dir / ".book-genesis/workflow.json") or {}
             if journal.get("status") == "completed" and (book_dir / "delivery/export-receipt.json").is_file():
-                return self.inspect(slug, book_dir)
+                chapters_dir = book_dir / "manuscript/chapters"
+                current_canonical = {
+                    f"manuscript/chapters/{p.name}": content_sha256(p.read_bytes())
+                    for p in (sorted(chapters_dir.glob("chapter-*.md")) if chapters_dir.is_dir() else [])
+                }
+                author_edits = (_read_json_optional(book_dir / ".book-genesis/author-edits.json") or {}).get("edited_chapters") or {}
+                try:
+                    ver = verify_book(book_dir, "evaluations/final-reader-index.json")
+                    ver_ok = (ver.get("delivery") or {}).get("status") == "delivered" and (ver.get("reviews") or {}).get("status") == "current"
+                except Exception:
+                    ver_ok = False
+                if current_canonical == (journal.get("canonical") or {}) and not author_edits and ver_ok:
+                    return self.inspect(slug, book_dir)
+                # Edited or stale post-export manuscript: prepare verifiable Phase 5..7 repair cycle.
+                prepare_author_repair_cycle(book_dir)
+            if journal.get("status") == "awaiting_approval" and journal.get("pending_checkpoint"):
+                gate = str(journal["pending_checkpoint"])
+                approvals = (_read_json_optional(book_dir / ".book-genesis/studio-approvals.json") or {}).get("approved") or {}
+                if not approvals.get(gate):
+                    raise ValueError(f"CHECKPOINT_PENDING: Approve checkpoint '{gate}' in Studio before resuming.")
 
             lock_info = check_locks(book_dir)
             if lock_info["external_running"]:
@@ -311,7 +332,8 @@ class StudioRunnerManager:
                     except ValueError:
                         pass
                 elif code == 0:
-                    final_status = "completed"
+                    wf = _read_json_optional(run.book_dir / ".book-genesis/workflow.json") or {}
+                    final_status = "awaiting_approval" if wf.get("status") == "awaiting_approval" else "completed"
                 else:
                     final_status = "blocked"
                 self._persist_state(run, final_status)
@@ -370,6 +392,8 @@ class StudioRunnerManager:
             state = "running"
         elif journal.get("status") == "completed":
             state = "completed"
+        elif journal.get("status") == "awaiting_approval":
+            state = "awaiting_approval"
         elif saved_state.get("status") == "paused":
             state = "paused"
         elif journal.get("status") in {"blocked", "waiting_for_provider"} or saved_state.get("status") == "blocked":
@@ -393,6 +417,8 @@ class StudioRunnerManager:
             "finished_at": run.finished_at if run else saved_state.get("finished_at"),
             "exit_code": run.exit_code if run else saved_state.get("exit_code"),
             "stale_lock": False if running else lock_info["stale_lock"],
+            "pending_checkpoint": journal.get("pending_checkpoint"),
+            "checkpoint_summary": journal.get("checkpoint_summary"),
             "journal_error": journal.get("error"),
             "delivery_status": delivery_status,
             "log_tail": _tail_lines(log_path, 80),

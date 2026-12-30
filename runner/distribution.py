@@ -97,6 +97,18 @@ def _absolute_from_environment(name: str, value: str) -> Path:
     return path
 
 
+def _fs_path(path: Path, *, min_len: int = 150) -> Path:
+    """Return a Windows extended-length path for I/O when deep paths risk MAX_PATH."""
+    if os.name != "nt":
+        return path
+    text = os.path.abspath(str(path))
+    if text.startswith("\\\\?\\") or len(text) < min_len:
+        return path
+    if text.startswith("\\\\"):
+        return Path("\\\\?\\UNC\\" + text[2:])
+    return Path("\\\\?\\" + text)
+
+
 def _runtime_home(
     spec: Mapping[str, object],
     home: Path | None,
@@ -296,7 +308,7 @@ def _pipeline_problems(core: Path, manifest_path: Path) -> list[str]:
 
 def _read_record(root: Path) -> tuple[dict[str, object] | None, str]:
     """Return (record, problem). A 5.x record is returned with its problem noted."""
-    path = root / INSTALL_RECORD
+    path = _fs_path(root / INSTALL_RECORD)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -338,7 +350,7 @@ def verify_install(
 
     for name in selected_skills():
         installed = root / name
-        if not (installed / "SKILL.md").is_file():
+        if not (_fs_path(installed) / "SKILL.md").is_file():
             errors.append(f"missing skill: {name}")
             continue
         digest = _tree_digest(installed)
@@ -354,7 +366,7 @@ def verify_install(
         agents_root = Path(str(current.get("agents_root", "")))
         for name, recorded in _recorded(current, "agents").items():
             installed = agents_root / name
-            if not installed.is_file():
+            if not _fs_path(installed).is_file():
                 errors.append(f"missing agent: {installed}")
             elif _file_digest(installed) != recorded:
                 errors.append(f"changed agent: {installed}")
@@ -368,13 +380,14 @@ def verify_install(
 
 def _is_link(path: Path) -> bool:
     """True for symlinks and Windows junctions, which the installer never follows."""
-    if path.is_symlink():
+    target = _fs_path(path)
+    if target.is_symlink():
         return True
     isjunction = getattr(os.path, "isjunction", None)
-    if isjunction is not None and isjunction(path):
+    if isjunction is not None and isjunction(target):
         return True
     try:
-        attributes = getattr(os.lstat(path), "st_file_attributes", 0)
+        attributes = getattr(os.lstat(target), "st_file_attributes", 0)
     except OSError:
         return False
     return bool(attributes & 0x400)  # FILE_ATTRIBUTE_REPARSE_POINT
@@ -384,7 +397,7 @@ def _plan(source_digest: str, destination: Path, digest_of, force: bool, recorde
     """install | unchanged | update | replace | conflict | link"""
     if _is_link(destination):
         return "link"
-    if not destination.exists():
+    if not _fs_path(destination).exists():
         return "install"
     current = digest_of(destination)
     if current == source_digest:
@@ -409,7 +422,7 @@ def _plan_retirements(target: str, destination_root: Path) -> tuple[list[dict[st
         candidates += [("file", relative, destination_root.parent / relative, _file_digest, recorded_files.get(relative, ""))
                        for relative in retired["claude_files"]]
     for kind, name, path, digest_of, recorded in candidates:
-        if not (path.exists() or _is_link(path)):
+        if not (_fs_path(path).exists() or _is_link(path)):
             continue
         if _is_link(path):
             warnings.append(f"{path} is a link to an earlier Book Genesis {kind}; left in place, remove it yourself")
@@ -473,7 +486,7 @@ def install_suite(
     if _is_link(destination_root):
         return _result(False, destination_root, dry_run=dry_run,
                        errors=[f"{destination_root} is a link; install into the real folder instead"])
-    if destination_root.exists() and not destination_root.is_dir():
+    if _fs_path(destination_root).exists() and not _fs_path(destination_root).is_dir():
         return _result(False, destination_root, dry_run=dry_run,
                        errors=["installation destination exists and is not a directory"])
 
@@ -560,17 +573,19 @@ def install_suite(
 
 def _promote_staged(source: Path, target: Path) -> None:
     """Retry transient Windows sharing denial, without replacing a new target."""
-    initial = source.stat()
+    src_fs = _fs_path(source)
+    dst_fs = _fs_path(target)
+    initial = src_fs.stat()
     identity = initial.st_dev, initial.st_ino
     delays = iter((0.05, 0.10, 0.20, 0.40, 0.80))
     while True:
-        if target.exists() or _is_link(target):
+        if dst_fs.exists() or _is_link(dst_fs):
             raise FileExistsError(f"installation target appeared during promotion: {target}")
-        current = source.stat()
-        if _is_link(source) or (current.st_dev, current.st_ino) != identity:
+        current = src_fs.stat()
+        if _is_link(src_fs) or (current.st_dev, current.st_ino) != identity:
             raise OSError(f"staged installation changed during promotion: {source}")
         try:
-            source.rename(target)
+            src_fs.rename(dst_fs)
             return
         except PermissionError as exc:
             if os.name != "nt" or getattr(exc, "winerror", None) not in (5, 32, 33):
@@ -600,26 +615,30 @@ def _swap_groups(
             if not sources:
                 stages.append(Path())
                 continue
-            parent.mkdir(parents=True, exist_ok=True)
-            stage = parent / f".book-genesis-stage-{uuid4().hex}"
+            fs_parent = _fs_path(parent)
+            fs_parent.mkdir(parents=True, exist_ok=True)
+            stage = fs_parent / f".book-genesis-stage-{uuid4().hex}"
             stages.append(stage)
             stage.mkdir()
             for name, source in sources.items():
-                copy(source, stage / name)  # type: ignore[operator]
+                copy(_fs_path(source), stage / name)  # type: ignore[operator]
         if record is not None:
-            record_target, build_record = record
+            record_target_raw, build_record = record
+            record_target = _fs_path(record_target_raw)
             record_target.parent.mkdir(parents=True, exist_ok=True)
-            record_stage = record_target.parent / f".book-genesis-stage-{uuid4().hex}"
+            record_stage = _fs_path(record_target.parent / f".book-genesis-stage-{uuid4().hex}")
             record_stage.mkdir()
             stages.append(record_stage)
             staged_record = record_stage / record_target.name
         try:
             for (parent, sources, backup_root, _), stage in zip(groups, stages):
+                fs_parent = _fs_path(parent)
+                fs_backup_root = _fs_path(backup_root)
                 for name in sources:
-                    target = parent / name
+                    target = fs_parent / name
                     backup = disabled = None
                     if target.exists():
-                        backup = backup_root / name
+                        backup = fs_backup_root / name
                         disabled = _move_to_backup(target, backup)
                         used.add(backup_root)
                     swapped.append((target, backup, disabled, False))
@@ -656,12 +675,13 @@ def _swap_groups(
 
 
 def _free_name(path: Path) -> Path:
-    if not path.exists():
-        return path
+    fs_path = _fs_path(path)
+    if not fs_path.exists():
+        return fs_path
     index = 1
-    while path.with_name(f"{path.name}.{index}").exists():
+    while fs_path.with_name(f"{fs_path.name}.{index}").exists():
         index += 1
-    return path.with_name(f"{path.name}.{index}")
+    return fs_path.with_name(f"{fs_path.name}.{index}")
 
 
 def _move_to_backup(path: Path, backup: Path) -> Path | None:
@@ -670,49 +690,56 @@ def _move_to_backup(path: Path, backup: Path) -> Path | None:
     Returns the disabled file's new path. If anything fails, the item is put
     back where it was before the error is raised.
     """
-    if _is_link(path):
+    src_fs = _fs_path(path)
+    dst_fs = _fs_path(backup)
+    if _is_link(src_fs):
         raise OSError(f"{path} is a link; the installer never moves links")
-    if backup.exists():
+    if dst_fs.exists():
         raise FileExistsError(f"backup already exists: {backup}")
-    backup.parent.mkdir(parents=True, exist_ok=True)
-    path.rename(backup)
+    dst_fs.parent.mkdir(parents=True, exist_ok=True)
+    src_fs.rename(dst_fs)
     try:
-        if backup.is_dir():
-            skill_file = backup / "SKILL.md"
+        if dst_fs.is_dir():
+            skill_file = dst_fs / "SKILL.md"
             if not skill_file.exists():
                 return None
-            disabled = _free_name(backup / ("SKILL.md" + BACKUP_SUFFIX))
+            disabled = _free_name(dst_fs / ("SKILL.md" + BACKUP_SUFFIX))
             skill_file.rename(disabled)
             return disabled
-        disabled = _free_name(backup.with_name(backup.name + BACKUP_SUFFIX))
-        backup.rename(disabled)
+        disabled = _free_name(dst_fs.with_name(dst_fs.name + BACKUP_SUFFIX))
+        dst_fs.rename(disabled)
         return disabled
     except Exception:
-        if backup.exists():
-            backup.rename(path)
+        if dst_fs.exists():
+            dst_fs.rename(src_fs)
         raise
 
 
 def _restore_backup(backup: Path, target: Path, disabled: Path | None) -> None:
-    if backup.is_dir():
-        if disabled is not None and disabled.exists():
-            disabled.rename(backup / "SKILL.md")
-        backup.rename(target)
-    elif disabled is not None and disabled.exists():
-        disabled.rename(target)
+    dst_fs = _fs_path(backup)
+    target_fs = _fs_path(target)
+    disabled_fs = _fs_path(disabled) if disabled is not None else None
+    if dst_fs.is_dir():
+        if disabled_fs is not None and disabled_fs.exists():
+            disabled_fs.rename(dst_fs / "SKILL.md")
+        dst_fs.rename(target_fs)
+    elif disabled_fs is not None and disabled_fs.exists():
+        disabled_fs.rename(target_fs)
 
 
 def _remove(path: Path) -> None:
-    if _is_link(path):
-        path.unlink()
-    elif path.is_dir():
-        shutil.rmtree(path)
-    elif path.exists():
-        path.unlink()
+    fs_path = _fs_path(path)
+    if _is_link(fs_path):
+        fs_path.unlink()
+    elif fs_path.is_dir():
+        shutil.rmtree(fs_path)
+    elif fs_path.exists():
+        fs_path.unlink()
 
 
 def _file_digest(path: Path) -> str:
-    return sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
+    fs_path = _fs_path(path)
+    return sha256(fs_path.read_bytes()).hexdigest() if fs_path.is_file() else ""
 
 
 def _is_generated_python_artifact(path: Path) -> bool:
@@ -731,17 +758,18 @@ def _copytree_without_generated_python(source: Path, destination: Path) -> str:
             if name == "__pycache__" or Path(name).suffix.lower() in {".pyc", ".pyo"}
         ]
 
-    return shutil.copytree(source, destination, ignore=ignore)
+    return shutil.copytree(_fs_path(source), _fs_path(destination), ignore=ignore)
 
 
 def _tree_digest(root: Path) -> str:
+    fs_root = _fs_path(root)
     digest = sha256()
-    if not root.is_dir():
+    if not fs_root.is_dir():
         return ""
     for path in sorted(
-        item for item in root.rglob("*") if item.is_file() and not _is_generated_python_artifact(item)
+        item for item in fs_root.rglob("*") if item.is_file() and not _is_generated_python_artifact(item)
     ):
-        relative = path.relative_to(root).as_posix().encode("utf-8")
+        relative = path.relative_to(fs_root).as_posix().encode("utf-8")
         digest.update(len(relative).to_bytes(4, "big"))
         digest.update(relative)
         content = path.read_bytes()

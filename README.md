@@ -24,7 +24,7 @@
 
 ## Quick Start (Local Web Studio)
 
-No API proxy, no subscription lock-in, no `pip install` required. Just Python 3.10+ and your existing AI CLI (`codex` or `claude`):
+Use Python 3.10+ to write and save chapters locally. AI features use your own signed-in Codex or Claude Code CLI and may consume your account quota.
 
 ```bash
 git clone https://github.com/felipelobomotta-blip/book-genesis-studio.git
@@ -32,7 +32,17 @@ cd book-genesis-studio
 python book_genesis_studio.py
 ```
 
-Your browser opens at `http://127.0.0.1:4173` (localhost-only). Drop a one-line shower idea, optionally **Shape into 3 Angles First** with the Shower-Idea Catalyst, pick a format (`Quick Pilot` → `Full-Length Epic`), and watch your book move through all 8 editorial phases — with safe pause/resume, live serif reading, blind-reader panels, deterministic Prose X-Ray, and one-click EPUB + Launch Kit export.
+The browser opens the local Studio at `http://127.0.0.1:4173`. Choose **EN** or **PT-BR** for the interface. Set the book language separately, enter a premise and choose a creative direction.
+
+| Mode | What happens next |
+| --- | --- |
+| Authorial Workbench | Write the first chapter directly in the editor. Use **Save & Snapshot** or Ctrl/Cmd+S to save to disk. Press Esc to leave Focus. |
+| Collaborative | Choose when to review the premise, outline or first chapter. Approve each selected checkpoint to continue. |
+| Autonomous | Follow the eight editorial phases through audits, revision, scoring and export. |
+
+**Protecting your work.** The browser keeps unsaved drafts locally. Save a version to write the manuscript to the project folder. If another tab changed the chapter, inspect the disk version before overwriting. When a chapter moved or was deleted, you can save the draft as a new chapter. The revision list follows each chapter across moves. Older snapshots without a verifiable chapter identity stay in `.book-genesis/studio-history/` for manual recovery.
+
+**Before publishing.** Open **Publish & EPUB** to check editorial approval and the verified export separately. A complete export can still have editorial issues. After editing an exported book, rerun evaluation and export before sharing the new edition.
 
 ---
 
